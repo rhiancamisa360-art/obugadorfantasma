@@ -1,0 +1,63 @@
+-- BUGADOR FANTASMA - Brookhaven
+-- Você atravessa players + a bola atravessa players
+-- Mas você NÃO atravessa a bola e a bola NÃO atravessa você
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+--------------------------------------------------------------------
+-- FUNÇÃO: remove colisão entre você e todos os outros jogadores
+--------------------------------------------------------------------
+local function NoClipPlayers()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            for _, part in ipairs(player.Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+    end
+end
+
+--------------------------------------------------------------------
+-- FUNÇÃO: detecta a bola e desativa a colisão dela com players
+--------------------------------------------------------------------
+local function NoClipBall()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and obj.Name:lower():find("ball") then
+            -- Bola não colide com players
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player.Character then
+                    for _, part in ipairs(player.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            obj.CanCollide = false
+                        end
+                    end
+                end
+            end
+
+            -- MAS a bola colide com você
+            if LocalPlayer.Character then
+                for _, mypart in ipairs(LocalPlayer.Character:GetDescendants()) do
+                    if mypart:IsA("BasePart") then
+                        obj.CanCollide = true
+                        mypart.CanCollide = true
+                    end
+                end
+            end
+        end
+    end
+end
+
+--------------------------------------------------------------------
+-- LOOP que mantém tudo funcionando
+--------------------------------------------------------------------
+task.spawn(function()
+    while task.wait(0.2) do
+        NoClipPlayers()
+        NoClipBall()
+    end
+end)
+
+print("Bugador Fantasma ativado!")
